@@ -1579,7 +1579,10 @@ function titleMenu() {
 
   menu(() => [
     el('div', { className: 'hero-top' },
-      el('div', { className: 'tv-tag' }, el('span', { className: 'live-dot' }), el('span', { textContent: 'LIVE FROM THE STUDIO' })),
+      el('div', { className: 'tv-tag' },
+        el('span', { className: 'live-dot' }),
+        el('span', { textContent: `LIVE FROM THE STUDIO · ${window.CLANKER_VERSION || 'v4'}` })
+      ),
       el('h1', { textContent: 'CLANKER DOME' })
     ),
     el('div', { className: 'hero-bottom' },
@@ -2466,6 +2469,26 @@ setInterval(() => {
   const now = performance.now();
   if ((role || $('#games')) && now - drawn > 200) stepFrame(now);
 }, 50);
+
+// Live version check: if GitHub Pages publishes a newer version.json, surface a 1-tap Update button
+function checkAppUpdate() {
+  if (!window.CLANKER_VERSION) return;
+  fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' })
+    .then(r => (r.ok ? r.json() : null))
+    .then(d => {
+      if (!d?.v || d.v === window.CLANKER_VERSION || $('#updateBtn')) return;
+      const b = btn(`Update ${d.v}`, () => {
+        const u = new URL(location.href);
+        u.searchParams.set('v', d.v);
+        location.replace(u.toString());
+      }, 'main');
+      b.id = 'updateBtn';
+      $('#corner').prepend(b);
+    })
+    .catch(() => {});
+}
+checkAppUpdate();
+setInterval(checkAppUpdate, 30000);
 
 window.botpit = { tick, get fight() { return fight; }, get match() { return M; }, OPT };
 }
