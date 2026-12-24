@@ -783,6 +783,18 @@ input[type=text] {
   font-size: 16px;
   font-weight: 700;
 }
+.timer-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #141926;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-family: Silkscreen, ui-monospace, monospace;
+  font-size: 14px;
+}
+.timer-pill.warn { color: var(--gold); border-color: var(--gold); }
 
 /* Left 8-Bot Lobby Rail */
 .lobby-rail {
@@ -1167,6 +1179,13 @@ input[type=text] {
 }
 
 /* 3-Option Primary Weapon Draft Screen */
+.draft-top {
+  flex: 0 0 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.draft-top h2 { flex: 1; text-align: center; padding-right: 64px; }
 .draft-grid {
   flex: 0 0 100%;
   display: grid;
@@ -1194,7 +1213,9 @@ input[type=text] {
   height: 94px;
   object-fit: cover;
   image-rendering: pixelated;
+  flex: none;
 }
+.draft-body { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
 .draft-head {
   display: flex;
   align-items: center;
@@ -1215,7 +1236,23 @@ input[type=text] {
   font-weight: 700;
   font-size: 14px;
 }
-@media (max-width: 760px) { .draft-grid { grid-template-columns: 1fr; } }
+@media (max-width: 760px) {
+  .draft-top h2 { padding-right: 0; font-size: 22px; }
+  .draft-grid { grid-template-columns: 1fr; gap: 10px; }
+  .draft-card {
+    flex-direction: row;
+    text-align: left;
+    padding: 10px 12px;
+    gap: 12px;
+    border-top: 2px solid var(--line);
+    border-left: 5px solid var(--c);
+  }
+  .draft-pic { width: 84px; height: 64px; }
+  .draft-body { align-items: flex-start; gap: 3px; }
+  .draft-head b { font-size: 17px; }
+  .draft-desc { font-size: 12px; line-height: 1.25; }
+  .draft-cta { width: auto; margin-top: 0; padding: 8px 12px; white-space: nowrap; }
+}
 
 /* Debug */
 #debug {

@@ -863,9 +863,9 @@ function clearBgRun() {
   store.set('bgRun', null);
 }
 
-function startDemoFight() {
+function startDemoFight(quiet = false) {
   demo = true;
-  snd.hush = false;
+  snd.hush = quiet;
   snd.setDemoQuiet(true);
   demoMode = M.mode;
   if (role !== 'guest') arena = arenaFor(M.mode);
@@ -1217,16 +1217,19 @@ function tickWildBar(now) {
 // ---------- Garage / Hearthstone-Style Workbench UI ----------
 let selectedScoutId = -1;
 let lastBoughtSlot = '';
+let shopEndsAt = 0;
 
 function openShop(addEarnings = true) {
   if (addEarnings && M.earn?.[me]) rig.scrap += M.earn[me];
   const maxTier = M.bg ? shopTierForHeat(M.bg.heat) : M.ladder ? shopTierForHeat(M.ladder.stage + 1) : 3;
   rig.offers = rollShopOffers(M.seats[me].kind, rig, 4, maxTier);
   lastBoughtSlot = '';
+  shopEndsAt = performance.now() + 120000; // generous 2:00 prep timer
   partsMenu();
 }
 
 function partsMenu() {
+  snd.hush = true; // no background battle noise while picking parts
   const kind = M.seats[me].kind;
   const u = rig.ups;
   const done = !!M.picks[me];
@@ -1385,15 +1388,19 @@ function partsMenu() {
   );
   benchBot.style.setProperty('--c', myCol);
 
+  const remSecs = Math.max(0, Math.ceil((shopEndsAt - performance.now()) / 1000));
+  const fmtTimer = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
   menu(() => [
     el('div', { className: 'board' },
       el('div', { className: 'board-top' },
-        !role ? btn('← Title', () => { snd.ui('back'); startDemoFight(); titleMenu(); }, 'ghost') : null,
+        !role ? btn('← Title', () => { snd.ui('back'); startDemoFight(false); titleMenu(); }, 'ghost') : null,
         el('span', { className: 'stage-pill', textContent: stageLabel }),
         el('div', { className: 'stage-arena' },
           getArena(arena).label,
           el('small', { textContent: `· ${evName} (at 30s)` })
         ),
+        !done ? el('span', { className: 'timer-pill' + (remSecs <= 15 ? ' warn' : ''), id: 'shopTimer', textContent: `⏱ ${fmtTimer(remSecs)}` }) : null,
         M.bg ? el('span', { className: 'heart-bank' }, el('span', { className: 'h-ico', textContent: '♥' }), el('span', { textContent: `${M.bg.entrants[0].lives}` })) : null,
         el('span', { className: 'coin-bank' }, el('span', { className: 'coin-dot' }), el('span', { textContent: `${rig.scrap}` }))
       ),
@@ -1565,7 +1572,8 @@ function titleMenu() {
   M = { phase: 'menu', mode: 'career', seats: [], round: 0, ladder: null, bg: null };
   me = 0; role = null;
   $('#shout').replaceChildren();
-  if (!demo || !fight) startDemoFight();
+  if (!demo || !fight) startDemoFight(false);
+  else { snd.hush = false; snd.setDemoQuiet(true); }
   redraw = titleMenu;
   const savedBg = loadBgRun();
 
@@ -1634,6 +1642,7 @@ function setupBgHeat(bg, savedOffers = null) {
   if (Array.isArray(savedOffers) && savedOffers.length) {
     rig.offers = savedOffers;
     lastBoughtSlot = '';
+    shopEndsAt = performance.now() + 120000;
     partsMenu();
   } else {
     openShop(false);
@@ -1642,6 +1651,7 @@ function setupBgHeat(bg, savedOffers = null) {
 }
 
 function bgResultsMenu(bg, heatNum, place, dmgTaken, scrapGained, notes) {
+  snd.hush = true;
   const placeWord = ['1st Place!', '2nd Place', '3rd Place', '4th Place'][place - 1] || `${place}th Place`;
   const aliveCount = bg.entrants.filter(e => !e.eliminated).length;
   const elimNotes = notes.filter(n => n.includes('ELIMINATED'));
@@ -1676,11 +1686,12 @@ function bgResultsMenu(bg, heatNum, place, dmgTaken, scrapGained, notes) {
   )]);
 }
 
-// Clean 3-option Primary Weapon Draft screen (like Hearthstone Hero Select)
+// Clean 3-option Primary Weapon Draft screen (fits all 3 on one mobile screen)
 function bgDraftMenu() {
   M = { phase: 'menu', mode: 'career', seats: [], round: 0, ladder: null, bg: null };
   me = 0; role = null;
-  if (!demo || !fight) startDemoFight();
+  if (!demo || !fight) startDemoFight(true);
+  else snd.hush = true;
   redraw = bgDraftMenu;
   const choices = ROBOT_KINDS.slice().sort(() => Math.random() - 0.5).slice(0, 3);
   const pick = k => () => {
@@ -1689,26 +1700,30 @@ function bgDraftMenu() {
     setupBgHeat(bg);
   };
   menu(() => [dock(
-    el('h2', { textContent: 'Choose Your Primary Weapon' }),
-    say1('Pick 1 of 3 starter rigs for this 8-bot Battlegrounds tournament.'),
+    el('div', { className: 'draft-top' },
+      btn('← Back', () => { snd.ui('back'); titleMenu(); }, 'ghost'),
+      el('h2', { textContent: 'CHOOSE YOUR CLANKER' })
+    ),
+    say1('Pick 1 of 3 starter bots to enter the 8-bot tournament.'),
     el('div', { className: 'draft-grid' }, ...choices.map(k => {
       const b = BOTS[k];
       const card = el('button', { className: 'draft-card', onclick: pick(k) },
         staticBotPic(k, {}, 'gold', 'draft-pic'),
-        el('div', { className: 'draft-head' },
-          el('div', { className: 'mini-ico' }, partIcon(k)),
-          el('div', {},
-            el('b', { textContent: b.role }),
-            el('small', { textContent: b.name })
-          )
+        el('div', { className: 'draft-body' },
+          el('div', { className: 'draft-head' },
+            el('div', { className: 'mini-ico' }, partIcon(k)),
+            el('div', {},
+              el('b', { textContent: b.role }),
+              el('small', { textContent: b.name })
+            )
+          ),
+          el('span', { className: 'draft-desc', textContent: b.text })
         ),
-        el('span', { className: 'draft-desc', textContent: b.text }),
-        el('span', { className: 'draft-cta', textContent: 'Select Rig' })
+        el('span', { className: 'draft-cta', textContent: 'Pick' })
       );
       card.style.setProperty('--c', b.c);
       return card;
-    })),
-    el('div', { className: 'acts' }, btn('← Back to Title', () => { snd.ui('back'); titleMenu(); }))
+    }))
   )]);
 }
 
@@ -2256,6 +2271,18 @@ function tick(real) {
   }
 
   if (wildState) tickWildBar(now);
+  if (M.phase === 'shop' && shopEndsAt > 0 && !M.picks?.[me]) {
+    const tEl = $('#shopTimer');
+    const rem = Math.max(0, Math.ceil((shopEndsAt - now) / 1000));
+    if (tEl) {
+      tEl.textContent = `⏱ ${Math.floor(rem / 60)}:${String(rem % 60).padStart(2, '0')}`;
+      tEl.classList.toggle('warn', rem <= 15);
+    }
+    if (rem <= 0 && !role) {
+      shopEndsAt = 0;
+      readyShop();
+    }
+  }
   if (role === 'host') { try { hostTurn(now); } catch (e) { console.warn('host sync error', e); } }
   if ($('#games')) listOpenGames();
 
@@ -2273,9 +2300,10 @@ function tick(real) {
   const c = screen.cam;
   const f = focus && after < 2.3 ? focus : null;
   const n = fight.bots.length;
+  const mobileZoom = !demo && window.innerWidth < 760 ? 1.24 : 1;
   const mid = f
     ? [sx(f.x), sy(f.y) - 6, 1.75]
-    : [CX + (fight.bots.reduce((s, b) => s + b.x, 0) / n) * 0.1, CY + 2 + (fight.bots.reduce((s, b) => s + b.y, 0) / n) * 0.08, 1];
+    : [CX + (fight.bots.reduce((s, b) => s + b.x, 0) / n) * 0.14, CY + 2 + (fight.bots.reduce((s, b) => s + b.y, 0) / n) * 0.1, mobileZoom];
   if (demo && !f) mid[1] += M.phase === 'menu' && $('#menu h1') ? 0 : 34;
   c.forEach((v, i) => (c[i] += (mid[i] - v) * Math.min(1, real * (f ? 6 : 4))));
 
