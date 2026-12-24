@@ -1501,6 +1501,11 @@ function menu(make, isBoard = false) {
   m.scrollTop = 0;
   document.body.classList.add('inmenu');
   if (was) [...m.querySelectorAll('button')].find(e => name(e) === was)?.focus();
+  // Push a browser history guard whenever leaving the title screen so Android Back gesture navigates in-app
+  const onTitle = !isBoard && !!m.querySelector('.hero-top');
+  if (!onTitle && !history.state?.sub) {
+    try { history.pushState({ sub: true }, ''); } catch {}
+  }
 }
 
 function pauseMenu() {
@@ -2469,6 +2474,29 @@ setInterval(() => {
   const now = performance.now();
   if ((role || $('#games')) && now - drawn > 200) stepFrame(now);
 }, 50);
+
+// Register network-first Service Worker for Android/iOS PWA installability
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+// Android swipe-back / browser Back button navigates cleanly inside the app instead of leaving the page
+window.addEventListener('popstate', () => {
+  if (!$('#debug').hidden) { $('#debug').hidden = true; history.pushState({ sub: true }, ''); return; }
+  if (!$('#audioPop').hidden) { $('#audioPop').hidden = true; history.pushState({ sub: true }, ''); return; }
+  if (paused) { unpause(); history.pushState({ sub: true }, ''); return; }
+  if (!demo && (M.phase === 'fight' || M.phase === 'intro')) {
+    pauseMenu();
+    history.pushState({ sub: true }, '');
+    return;
+  }
+  const onTitle = !!$('#menu .hero-top');
+  if (!onTitle) {
+    snd.ui('back');
+    if (role) leave();
+    else { startDemoFight(false); titleMenu(); }
+  }
+});
 
 // Live version check: if GitHub Pages publishes a newer version.json, surface a 1-tap Update button
 function checkAppUpdate() {
