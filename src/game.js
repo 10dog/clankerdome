@@ -840,8 +840,33 @@ function setupArenaFight(seats) {
   }
 }
 
+// Persist active Battlegrounds run in localStorage so phone refreshes never lose progress
+function saveBgRun(bg) {
+  if (!bg) return;
+  try {
+    store.set('bgRun', {
+      seed: bg.seed,
+      heat: bg.heat,
+      entrants: bg.entrants,
+      lastSummary: bg.lastSummary || [],
+      offers: rig?.offers || [],
+    });
+  } catch {}
+}
+function loadBgRun() {
+  const saved = store.get('bgRun', null);
+  if (!saved || !Array.isArray(saved.entrants) || saved.entrants.length < 2) return null;
+  if (saved.entrants[0]?.eliminated || saved.entrants.filter(e => !e.eliminated).length <= 1) return null;
+  return saved;
+}
+function clearBgRun() {
+  store.set('bgRun', null);
+}
+
 function startDemoFight() {
-  demo = snd.hush = true;
+  demo = true;
+  snd.hush = false;
+  snd.setDemoQuiet(true);
   demoMode = M.mode;
   if (role !== 'guest') arena = arenaFor(M.mode);
   const ks = MODES[M.mode].kinds;
@@ -887,6 +912,7 @@ function updateChantBar() {
 function startRound() {
   if (role === 'guest') send({ p: null });
   demo = snd.hush = paused = false;
+  snd.setDemoQuiet(false);
   if (M.round === 1 && !M.ladder) rig = createRig();
   $('#pause').hidden = false;
   $('#speedBtn').hidden = role === 'guest';
@@ -997,6 +1023,7 @@ function roundOver() {
 
     const alive = bg.entrants.filter(e => !e.eliminated);
     if (playerEntrant.eliminated || alive.length <= 1) {
+      clearBgRun();
       M.phase = 'over';
       if (!playerEntrant.eliminated) snd.crowd(1.6);
       endMenu();
@@ -1005,6 +1032,7 @@ function roundOver() {
 
     const finishedHeat = bg.heat;
     bg.heat++;
+    saveBgRun(bg);
     M.phase = 'results';
     bgResultsMenu(bg, finishedHeat, myRank + 1, dmgTaken, scrapGained, notes);
     return;
@@ -1218,6 +1246,11 @@ function partsMenu() {
       snd.ui('convert');
     } else {
       snd.ui(soundKind);
+    }
+    if (M.bg) {
+      M.bg.entrants[0].ups = { ...rig.ups };
+      M.bg.entrants[0].rig = rig;
+      saveBgRun(M.bg);
     }
     partsMenu();
   };
@@ -1534,6 +1567,7 @@ function titleMenu() {
   $('#shout').replaceChildren();
   if (!demo || !fight) startDemoFight();
   redraw = titleMenu;
+  const savedBg = loadBgRun();
 
   menu(() => [
     el('div', { className: 'hero-top' },
@@ -1542,15 +1576,22 @@ function titleMenu() {
     ),
     el('div', { className: 'hero-bottom' },
       el('div', { className: 'hero-cta' },
-        btn('PLAY BATTLEGROUNDS (8-BOT)', () => {
+        savedBg ? btn(`RESUME HEAT ${savedBg.heat} (♥${savedBg.entrants[0].lives})`, () => {
+          snd.ui('start');
+          M.mode = 'career';
+          store.set('mode', 'career');
+          setupBgHeat(savedBg, savedBg.offers);
+        }, 'main') : null,
+        btn(savedBg ? 'NEW BATTLEGROUNDS' : 'PLAY BATTLEGROUNDS (8-BOT)', () => {
           snd.ui('start');
           M.mode = 'career';
           store.set('mode', 'career');
           bgDraftMenu();
-        }, 'main'),
-        btn('MULTIPLAYER LOBBY', () => { snd.wake(); M.mode = 'career'; store.set('mode', 'career'); togetherMenu(); }, 'alt')
+        }, savedBg ? 'alt' : 'main'),
+        !savedBg ? btn('MULTIPLAYER LOBBY', () => { snd.wake(); M.mode = 'career'; store.set('mode', 'career'); togetherMenu(); }, 'alt') : null
       ),
       el('div', { className: 'hero-submodes' },
+        savedBg ? btn('Multiplayer Lobby', () => { snd.wake(); M.mode = 'career'; store.set('mode', 'career'); togetherMenu(); }, 'ghost') : null,
         btn('Solo Ladder', () => { snd.wake(); M.mode = 'career'; store.set('mode', 'career'); ladderPickMenu(); }, 'ghost'),
         btn('Quick Bots', () => { snd.wake(); M.mode = 'bots'; store.set('mode', 'bots'); pickMenu(); }, 'ghost'),
         btn('Spinning Tops', () => { snd.wake(); M.mode = 'tops'; store.set('mode', 'tops'); pickMenu(); }, 'ghost')
@@ -1559,7 +1600,7 @@ function titleMenu() {
   ]);
 }
 
-function setupBgHeat(bg) {
+function setupBgHeat(bg, savedOffers = null) {
   bg.arena = bgArenaForHeat(bg.seed, bg.heat - 1);
   bg.pods = makeBgPods(bg);
   const myPod = bg.pods.find(p => p.some(e => e.id === 0)) || bg.pods[0];
@@ -1590,7 +1631,14 @@ function setupBgHeat(bg) {
     earn: seats.map(() => 0),
   };
   rig = bg.entrants[0].rig;
-  openShop(false);
+  if (Array.isArray(savedOffers) && savedOffers.length) {
+    rig.offers = savedOffers;
+    lastBoughtSlot = '';
+    partsMenu();
+  } else {
+    openShop(false);
+  }
+  saveBgRun(bg);
 }
 
 function bgResultsMenu(bg, heatNum, place, dmgTaken, scrapGained, notes) {
@@ -2364,8 +2412,15 @@ onkeydown = e => {
   }
 };
 
-// Boot
-titleMenu();
+// Boot (auto-resume active Battlegrounds run if the page refreshed mid-tournament)
+const bootBg = loadBgRun();
+if (bootBg) {
+  M.mode = 'career';
+  startDemoFight();
+  setupBgHeat(bootBg, bootBg.offers);
+} else {
+  titleMenu();
+}
 let last = performance.now();
 let drawn = last;
 const stepFrame = now => {

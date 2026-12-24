@@ -943,6 +943,7 @@ class Noise {
     this.heavy = true;
     this.sfxVol = 0.65;
     this.musicVol = 0.35;
+    this.demoScale = 1;
     this.mood = 'menu';
     this.stepIdx = 0;
     this.nextNote = 0;
@@ -970,8 +971,15 @@ class Noise {
   applyGains() {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
-    this.out.gain.setTargetAtTime(this.on ? this.sfxVol * 0.8 : 0, t, 0.03);
+    this.out.gain.setTargetAtTime(this.on ? this.sfxVol * 0.8 * this.demoScale : 0, t, 0.05);
     if (this.musicOut) this.musicOut.gain.setTargetAtTime(0, t, 0.05);
+  }
+
+  setDemoQuiet(isDemo) {
+    const next = isDemo ? 0.24 : 1;
+    if (this.demoScale === next) return;
+    this.demoScale = next;
+    this.applyGains();
   }
 
   setVolumes(musicVol, sfxVol) {
