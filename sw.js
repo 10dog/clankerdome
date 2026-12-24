@@ -1,5 +1,5 @@
 // Network-first Service Worker for Clanker Dome PWA (always fetches fresh updates when online, falls back to cache offline)
-const CACHE = 'clanker-dome-v5';
+const CACHE = 'clanker-dome-v6';
 
 self.addEventListener('install', e => {
   self.skipWaiting();

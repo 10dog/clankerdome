@@ -446,40 +446,40 @@ const PARTS = {
   conv_saw:   { tier: 1, slot: 'weapon', name: 'Buzzsaw',  cost: 4, only: 'stock', convertsTo: 'saw',   text: 'Fast front circular saw. Grinds through armour.' },
   conv_lance: { tier: 1, slot: 'weapon', name: 'Spear',    cost: 4, only: 'stock', convertsTo: 'lance', text: 'Long pneumatic spike. Stabs and stuns at range.' },
 
-  // Tier 1: Basic Chassis & Drive
-  plate:  { tier: 1, slot: 'armour', name: 'Steel Plates', cost: 3, text: '+24 HP and heavier chassis.' },
-  light:  { tier: 1, slot: 'armour', name: 'Light Frame',  cost: 3, text: 'Faster speed and turning, -14 HP.' },
-  motor:  { tier: 1, slot: 'wheels', name: 'Big Motor',    cost: 3, text: '+11% top drive speed.' },
-  tyres:  { tier: 1, slot: 'wheels', name: 'Grip Tyres',   cost: 3, text: 'Quicker turning and stun recovery.' },
+  // Tier 1: Impactful Chassis & Drive (available Heat 1)
+  plate:  { tier: 1, slot: 'armour', name: 'Spiked Armour',  cost: 3, text: '+28 HP, heavier, reflects thorn damage on contact.' },
+  light:  { tier: 1, slot: 'armour', name: 'Nitro Frame',    cost: 3, text: '+15% speed & turn, opening turbo surge, -12 HP.' },
+  motor:  { tier: 1, slot: 'wheels', name: 'Ram Booster',    cost: 3, text: '+12% speed and ramming hits 45% harder.' },
+  tyres:  { tier: 1, slot: 'wheels', name: 'Mag-Grip Tyres', cost: 3, text: 'Fast turns, shakes off stuns, resists pit shoves.' },
 
-  // Tier 2: Class Weapon Mods
-  cannon: { tier: 2, slot: 'weapon', name: 'Power Piston',  cost: 5, only: 'flip', text: 'Throws flipped bots much further.' },
-  hot:    { tier: 2, slot: 'weapon', name: 'Heated Plate',  cost: 5, only: 'flip', text: 'Flipped rivals catch fire.' },
-  tank:   { tier: 2, slot: 'weapon', name: 'Twin Gas Tank', cost: 5, only: 'flip', text: 'Flipper refills much faster.' },
+  // Tier 1: Class Weapon Mods (available right from Heat 1 so builds feel exciting immediately)
+  cannon: { tier: 1, slot: 'weapon', name: 'Power Piston',  cost: 4, only: 'flip', text: 'Throws flipped bots much further.' },
+  hot:    { tier: 1, slot: 'weapon', name: 'Heated Plate',  cost: 4, only: 'flip', text: 'Flipped rivals catch fire.' },
+  tank:   { tier: 1, slot: 'weapon', name: 'Twin Gas Tank', cost: 4, only: 'flip', text: 'Flipper refills much faster.' },
 
-  tooth:  { tier: 2, slot: 'weapon', name: 'Heavy Tooth',   cost: 5, only: 'spin', text: 'Harder blade hit, slightly slower spin-up.' },
-  razor:  { tier: 2, slot: 'weapon', name: 'Tyre Shredder', cost: 5, only: 'spin', text: 'Blade hits make rivals slide about.' },
-  gyro:   { tier: 2, slot: 'weapon', name: 'Flywheel',      cost: 5, only: 'spin', text: 'Keeps partial spin after a hit.' },
+  tooth:  { tier: 1, slot: 'weapon', name: 'Heavy Tooth',   cost: 4, only: 'spin', text: 'Harder blade hit, slightly slower spin-up.' },
+  razor:  { tier: 1, slot: 'weapon', name: 'Tyre Shredder', cost: 4, only: 'spin', text: 'Blade hits make rivals slide about.' },
+  gyro:   { tier: 1, slot: 'weapon', name: 'Flywheel',      cost: 4, only: 'spin', text: 'Keeps partial spin after a hit.' },
 
-  quake:  { tier: 2, slot: 'weapon', name: 'Quake Head',    cost: 5, only: 'axe',  text: 'Hammer hits shockwave nearby rivals.' },
-  pike:   { tier: 2, slot: 'weapon', name: 'Spike Head',    cost: 5, only: 'axe',  text: 'Never sticks on a miss and hits harder.' },
-  double: { tier: 2, slot: 'weapon', name: 'Double Tap',    cost: 5, only: 'axe',  text: 'Chance to swing again immediately.' },
+  quake:  { tier: 1, slot: 'weapon', name: 'Quake Head',    cost: 4, only: 'axe',  text: 'Hammer hits shockwave nearby rivals.' },
+  pike:   { tier: 1, slot: 'weapon', name: 'Spike Head',    cost: 4, only: 'axe',  text: 'Never sticks on a miss and hits harder.' },
+  double: { tier: 1, slot: 'weapon', name: 'Double Tap',    cost: 4, only: 'axe',  text: 'Chance to swing again immediately.' },
 
-  crush:  { tier: 2, slot: 'weapon', name: 'Crusher Jaws',  cost: 5, only: 'grab', text: 'Bites deal much heavier damage.' },
-  arms:   { tier: 2, slot: 'weapon', name: 'Long Jaws',     cost: 5, only: 'grab', text: 'Longer reach and wider clamp.' },
-  suplex: { tier: 2, slot: 'weapon', name: 'Suplex Lift',   cost: 5, only: 'grab', text: 'Hurls clamped rivals overhead.' },
+  crush:  { tier: 1, slot: 'weapon', name: 'Crusher Jaws',  cost: 4, only: 'grab', text: 'Bites deal much heavier damage.' },
+  arms:   { tier: 1, slot: 'weapon', name: 'Long Jaws',     cost: 4, only: 'grab', text: 'Longer reach and wider clamp.' },
+  suplex: { tier: 1, slot: 'weapon', name: 'Suplex Lift',   cost: 4, only: 'grab', text: 'Hurls clamped rivals overhead.' },
 
-  wedge:  { tier: 2, slot: 'weapon', name: 'Low Wedge',     cost: 5, only: 'ram',   text: 'Heavy shunts tip rivals over.' },
-  teeth:  { tier: 2, slot: 'weapon', name: 'Ram Spikes',    cost: 5, only: 'ram',   text: 'Ramming shunts deal more damage.' },
-  steam:  { tier: 2, slot: 'weapon', name: 'Turbo Drive',   cost: 5, only: 'ram',   text: 'Shunt ready again much sooner.' },
+  wedge:  { tier: 1, slot: 'weapon', name: 'Low Wedge',     cost: 4, only: 'ram',   text: 'Heavy shunts tip rivals over.' },
+  teeth:  { tier: 1, slot: 'weapon', name: 'Ram Spikes',    cost: 4, only: 'ram',   text: 'Ramming shunts deal more damage.' },
+  steam:  { tier: 1, slot: 'weapon', name: 'Turbo Drive',   cost: 4, only: 'ram',   text: 'Shunt ready again much sooner.' },
 
-  diamond: { tier: 2, slot: 'weapon', name: 'Diamond Blade', cost: 5, only: 'saw',   text: 'Saw cuts deeper and shreds armour.' },
-  sawrev:  { tier: 2, slot: 'weapon', name: 'Overdrive Saw', cost: 5, only: 'saw',   text: 'Saw strikes much more rapidly.' },
-  sawheat: { tier: 2, slot: 'weapon', name: 'Friction Heat', cost: 5, only: 'saw',   text: 'Saw hits ignite rivals for burn damage.' },
+  diamond: { tier: 1, slot: 'weapon', name: 'Diamond Blade', cost: 4, only: 'saw',   text: 'Saw cuts deeper and shreds armour.' },
+  sawrev:  { tier: 1, slot: 'weapon', name: 'Overdrive Saw', cost: 4, only: 'saw',   text: 'Saw strikes much more rapidly.' },
+  sawheat: { tier: 1, slot: 'weapon', name: 'Friction Heat', cost: 4, only: 'saw',   text: 'Saw hits ignite rivals for burn damage.' },
 
-  tip:     { tier: 2, slot: 'weapon', name: 'Titanium Tip',  cost: 5, only: 'lance', text: 'Spear thrusts deal much more damage.' },
-  stroke:  { tier: 2, slot: 'weapon', name: 'Long Stroke',   cost: 5, only: 'lance', text: 'Extended spear reach and harder knockback.' },
-  piston:  { tier: 2, slot: 'weapon', name: 'Rapid Piston',  cost: 5, only: 'lance', text: 'Spear reloads much faster.' },
+  tip:     { tier: 1, slot: 'weapon', name: 'Titanium Tip',  cost: 4, only: 'lance', text: 'Spear thrusts deal much more damage.' },
+  stroke:  { tier: 1, slot: 'weapon', name: 'Long Stroke',   cost: 4, only: 'lance', text: 'Extended spear reach and harder knockback.' },
+  piston:  { tier: 1, slot: 'weapon', name: 'Rapid Piston',  cost: 4, only: 'lance', text: 'Spear reloads much faster.' },
 
   // Tier 2: Advanced Armour, Drive, Tech & AI
   spaced: { tier: 2, slot: 'armour', name: 'Ablative Plates', cost: 5, text: 'Periodically blocks a hit completely.' },

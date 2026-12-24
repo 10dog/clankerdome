@@ -43,7 +43,7 @@ function partCost(rig, key) {
 }
 
 function shopTierForHeat(heat = 1) {
-  return heat <= 1 ? 1 : heat <= 3 ? 2 : 3;
+  return heat <= 1 ? 1 : heat <= 2 ? 2 : 3;
 }
 
 function rollShopOffers(kind, rig, count = 4, maxTier = 3) {

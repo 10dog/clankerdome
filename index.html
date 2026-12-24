@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#090b12">
-<link rel="manifest" href="manifest.json?v=5">
+<link rel="manifest" href="manifest.json?v=6">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -1109,6 +1109,21 @@ input[type=text] {
 }
 .habit-pill button { min-height: 24px; padding: 2px 8px; font-size: 11px; border-radius: 3px; color: var(--cyan); }
 
+.slot-detail-bar {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #0d1220;
+  border: 1px solid var(--gold);
+  border-radius: 5px;
+  font-size: 12px;
+}
+.slot-detail-bar b { display: block; color: var(--text); font-size: 13px; }
+.slot-detail-bar span { color: var(--muted); }
+.slot-detail-bar button { min-height: 28px; padding: 3px 10px; font-size: 12px; }
+.slot-tile.active-slot { outline: 2px solid #fff; }
+
 @media (max-width: 960px) {
   .menu.board-mode {
     padding: 0;
@@ -1122,7 +1137,7 @@ input[type=text] {
     min-height: 100dvh;
     grid-template-columns: 1fr;
     grid-template-rows: auto;
-    gap: 8px;
+    gap: 6px;
     padding-bottom: 76px;
   }
   .board-top {
@@ -1132,17 +1147,39 @@ input[type=text] {
     border-radius: 0;
     border-left: 0;
     border-right: 0;
-    padding: 8px 10px;
+    padding: 7px 10px;
     gap: 6px 8px;
   }
   .stage-arena {
     flex: 1 1 100%;
     order: 10;
-    font-size: 13px;
+    font-size: 12px;
     color: var(--muted);
   }
-  .coin-bank, .heart-bank { padding: 4px 10px; font-size: 15px; }
+  .coin-bank, .heart-bank { padding: 3px 10px; font-size: 14px; }
+  .timer-pill { font-size: 12px; padding: 3px 8px; }
+  /* Put Your Bot + 5 Equipped Slots RIGHT ABOVE the shop on mobile so you see gear while buying */
+  .workbench { order: 2; grid-template-columns: 1fr; padding: 7px 8px; gap: 6px; margin: 0 8px; }
+  .bench-bot { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 5px 8px; }
+  .bench-pic { width: 54px; height: 40px; }
+  .bench-name { font-size: 15px; }
+  .slot-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+  .slot-tile { min-height: 62px; padding: 5px 3px; gap: 2px; cursor: pointer; }
+  .slot-tile .mini-ico { width: 26px; height: 26px; }
+  .slot-tile .mini-ico svg { width: 17px; height: 17px; }
+  .slot-tile small { font-size: 9px; }
+  .slot-tile b { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .slot-tile .slot-desc, .slot-tile .sell-btn { display: none; }
+  .slot-detail-bar { display: flex; }
+  .shop-shelf { order: 3; padding: 8px; gap: 8px; margin: 0 8px; }
+  .shelf-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .shop-card { min-height: 152px; padding: 9px 8px 8px; gap: 4px; }
+  .card-ico { width: 40px; height: 40px; }
+  .card-ico svg { width: 24px; height: 24px; }
+  .shop-card b { font-size: 14px; }
+  .shop-card .card-desc { font-size: 12px; }
   .lobby-rail {
+    order: 4;
     grid-row: auto;
     flex-direction: row;
     flex-wrap: nowrap;
@@ -1152,16 +1189,9 @@ input[type=text] {
     gap: 6px;
     margin: 0 8px;
   }
-  .rail-item { min-width: 130px; padding: 5px 7px; }
-  .rail-pic { width: 30px; height: 30px; }
+  .rail-item { min-width: 126px; padding: 4px 6px; }
+  .rail-pic { width: 28px; height: 28px; }
   .rail-title, .rail-scout { display: none; }
-  .shop-shelf { padding: 8px; gap: 8px; margin: 0 8px; }
-  .shelf-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .shop-card { min-height: 164px; padding: 10px 8px 8px; gap: 4px; }
-  .card-ico { width: 42px; height: 42px; }
-  .card-ico svg { width: 26px; height: 26px; }
-  .shop-card b { font-size: 15px; }
-  .shop-card .card-desc { font-size: 12px; }
   .shelf-acts {
     position: fixed;
     left: 0;
@@ -1173,11 +1203,6 @@ input[type=text] {
     border-top: 2px solid var(--line);
   }
   .shelf-acts .fight-btn { min-width: 0; flex: 1; min-height: 46px; font-size: 16px; }
-  .workbench { grid-template-columns: 1fr; padding: 8px; gap: 8px; margin: 0 8px; }
-  .bench-bot { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 8px 10px; }
-  .bench-pic { width: 76px; height: 56px; }
-  .slot-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .slot-tile { min-height: 112px; padding: 8px 6px; }
   .inmenu #corner { top: auto; bottom: 68px; right: 8px; }
   .inmenu #corner button { font-size: 13px; padding: 4px 10px; min-height: 32px; }
   .inmenu #debug, .inmenu #audioPop { top: auto; bottom: 108px; }
@@ -1318,12 +1343,12 @@ input[type=text] {
   <button id="debugOpen">Debug</button>
   <button id="audioOpen">Audio</button>
 </div>
-<script>window.CLANKER_VERSION = 'v5';</script>
-<script src="src/data.js?v=5"></script>
-<script src="src/career.js?v=5"></script>
-<script src="src/sim.js?v=5"></script>
-<script src="src/art.js?v=5"></script>
-<script src="src/net.js?v=5"></script>
-<script src="src/game.js?v=5"></script>
+<script>window.CLANKER_VERSION = 'v6';</script>
+<script src="src/data.js?v=6"></script>
+<script src="src/career.js?v=6"></script>
+<script src="src/sim.js?v=6"></script>
+<script src="src/art.js?v=6"></script>
+<script src="src/net.js?v=6"></script>
+<script src="src/game.js?v=6"></script>
 </body>
 </html>

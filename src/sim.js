@@ -15,11 +15,11 @@ class Bot {
     const angle = Math.PI + (seat / total) * TAU;
 
     if (isCareer) {
-      this.max = q.hp + 24 * n('plate') + (n('plate') ? 8 : 0) - (n('light') ? 14 : 0);
-      this.mass = q.mass + 0.16 * n('plate') + 0.28 * n('tracks');
-      this.top = q.top * (1 + 0.11 * n('motor') + 0.09 * n('light') - (n('tracks') ? 0.06 : 0));
-      this.turn = q.turn * (1 + 0.18 * n('tyres') + 0.08 * n('light'));
-      this.grip = 1 + 0.35 * n('tyres') + (hasCombo(this.ups, 'juggernaut') ? 0.35 : 0);
+      this.max = q.hp + 28 * n('plate') + (n('plate') ? 6 : 0) - (n('light') ? 12 : 0);
+      this.mass = q.mass + 0.18 * n('plate') + 0.28 * n('tracks');
+      this.top = q.top * (1 + 0.12 * n('motor') + 0.15 * n('light') - (n('tracks') ? 0.06 : 0));
+      this.turn = q.turn * (1 + 0.2 * n('tyres') + 0.14 * n('light'));
+      this.grip = 1 + 0.45 * n('tyres') + (hasCombo(this.ups, 'juggernaut') ? 0.35 : 0);
       this.hooks = n('winch') ? 1 : 0;
       this.cdMax = q.cd * (0.8 ** (n('tank') + n('steam') + n('sawrev') + n('piston')));
       this.spinUp = 2.4 * (1 + (n('tooth') ? 0.12 : 0));
@@ -28,8 +28,9 @@ class Bot {
       this.wide = q.wide + 4 * n('arms') + 2 * n('stroke');
       this.nostick = n('pike') > 0;
       this.dmg = q.dmg * (kind === 'grab' ? 1 + 0.42 * n('crush') : kind === 'ram' ? 1 + 0.28 * n('teeth') : 1);
-      this.ram = 1 + 0.15 * n('teeth');
+      this.ram = 1 + 0.45 * n('motor') + 0.18 * n('teeth');
       this.holdFor = 1.5;
+      if (n('light')) this.boost = 1.6; // Nitro Frame opening surge!
     } else {
       this.max = q.hp + 22 * n('plate');
       this.mass = q.mass + 0.18 * n('plate');
@@ -448,6 +449,10 @@ class Fight {
         b.ai.tactic = 'flank';
         b.ai.timer = 1.0;
         b.markT = 0; // break head-on hit loops by flanking wide or switching target
+      }
+      // Spiked Armour reflects thorn damage on close melee contact
+      if (b.lv('plate') && why !== 'burn' && why !== 'thorn' && Math.hypot(by.x - b.x, by.y - b.y) < 58) {
+        this.hurt(by, 2.2 * b.lv('plate'), 'thorn', b);
       }
       b.lastBy = by;
       if (by.wild === 'vamp') by.hp = Math.min(by.max, by.hp + dealt * 0.35);
@@ -894,7 +899,13 @@ class Fight {
       if (b.kind === 'axe') {
         go = far < 55 ? -0.3 : 0.4;
       } else if (b.kind === 'ram') {
-        go = far < 82 ? -0.75 : 0.5;
+        // Barge is a relentless plough — never backs away, keeps driving straight through rivals!
+        tx = e.x + e.vx * 0.15;
+        ty = e.y + e.vy * 0.15;
+        go = 1.25;
+      } else if (b.kind === 'lance') {
+        // Joust holds spear-tip spacing (~52px) to keep poking without overshooting
+        go = far < 44 ? -0.35 : far > 65 ? 1.1 : 0.4;
       } else {
         const dist = (b.kind === 'grab' ? 84 : b.kind === 'spin' ? 112 : 126) * b.keep;
         const a = Math.atan2(-ey, -ex) + (b.kind === 'grab' ? 1.05 : 0.75) * b.way;
@@ -1094,12 +1105,15 @@ class Fight {
   spent(b, arm) {
     b.cd = b.cdMax * rnd(0.88, 1.12);
     b.arm = arm;
-    b.vx *= 0.35;
-    b.vy *= 0.35;
     if (b.kind === 'ram') {
-      b.plan = 'back';
-      b.planT = 0.38;
+      // Relentless plough: keep pushing forward into walls/saws instead of backing off
+      b.vx *= 0.78;
+      b.vy *= 0.78;
+      b.plan = 'line';
+      b.planT = 0.2;
     } else {
+      b.vx *= 0.35;
+      b.vy *= 0.35;
       b.plan = 'line';
       b.planT = 0.25;
       b.way *= Math.random() < 0.5 ? -1 : 1;
@@ -1257,8 +1271,8 @@ class Fight {
       if (e.kind === 'spin') e.rpm *= 0.5;
     }
     this.spent(b, 0);
-    b.vx = nx * 40;
-    b.vy = ny * 40;
+    b.vx = nx * b.top * 0.88; // keep ploughing forward!
+    b.vy = ny * b.top * 0.88;
     this.say('clash', { x: b.x + nx * BODY_RADIUS, y: b.y + ny * BODY_RADIUS, hit: 185, nx, ny });
     this.hurt(e, b.dmg * b.power * rnd(0.85, 1.15) * b.ram, 'ram', b);
     e.safe = 0.6;
@@ -1375,9 +1389,9 @@ class Fight {
         }
       }
       this.hurt(it, base * (0.3 + f) * me.ram * (me.boost > 0 || me.jump > 0 ? 1.8 : 1), 'ram', me);
-      if (me.kind === 'ram' && Math.random() < 0.45) {
-        me.plan = 'back';
-        me.planT = rnd(0.24, 0.4);
+      if (me.kind === 'ram') {
+        // Relentless plough stays pushing forward on collisions
+        me.plan = 'line';
       }
     }
   }

@@ -1217,6 +1217,7 @@ function tickWildBar(now) {
 // ---------- Garage / Hearthstone-Style Workbench UI ----------
 let selectedScoutId = -1;
 let lastBoughtSlot = '';
+let selectedSlotKey = '';
 let shopEndsAt = 0;
 
 function openShop(addEarnings = true) {
@@ -1352,19 +1353,41 @@ function partsMenu() {
     const flashCls = lastBoughtSlot === slotKey ? ' just-bought' : '';
     const descText = part ? part.text : hasPrimary ? BOTS[kind].text : '';
     const tile = el('div', {
-      className: 'slot-tile ' + (k || hasPrimary ? 'filled' : 'empty') + tierCls + flashCls,
+      className: 'slot-tile ' + (k || hasPrimary ? 'filled' : 'empty') + tierCls + flashCls + (selectedSlotKey === slotKey ? ' active-slot' : ''),
       title: descText || `${slotInfo.label} slot (empty)`,
+      onclick: () => {
+        if (!k && !hasPrimary) return;
+        selectedSlotKey = selectedSlotKey === slotKey ? '' : slotKey;
+        lastBoughtSlot = '';
+        partsMenu();
+      },
     },
       el('div', { className: 'mini-ico' }, k ? partIcon(k) : hasPrimary ? partIcon(kind) : icon(slotKey)),
       el('small', { textContent: slotInfo.label }),
       el('b', { textContent: k ? part.name : hasPrimary ? BOTS[kind].role : 'Empty' }),
       k && u[k] > 1 ? el('span', { className: 'stars', textContent: '★'.repeat(u[k]) }) : null,
       descText ? el('span', { className: 'slot-desc', textContent: descText }) : null,
-      k ? el('button', { className: 'sell-btn', disabled: done, onclick: act(() => sellEquippedPart(rig, k), 'sell'), textContent: `Sell +${sellVal}` }) : null
+      k ? el('button', { className: 'sell-btn', disabled: done, onclick: e => { e.stopPropagation(); act(() => sellEquippedPart(rig, k), 'sell')(); }, textContent: `Sell +${sellVal}` }) : null
     );
     tile.style.setProperty('--cat', slotInfo.col || '#577277');
     return tile;
   });
+
+  // Mobile tap-to-inspect slot detail bar (keeps 5 equipped slots + shop cards all visible on one phone screen)
+  const inspKey = selectedSlotKey ? partInSlot(u, selectedSlotKey) : null;
+  const inspPart = inspKey ? PARTS[inspKey] : null;
+  const inspPrimary = selectedSlotKey === 'weapon' && !inspKey && kind !== 'stock';
+  const mobileSlotDetail = (inspPart || inspPrimary) ? el('div', { className: 'slot-detail-bar' },
+    el('div', { style: 'flex:1' },
+      el('b', { textContent: inspPart ? `${inspPart.name}${u[inspKey] > 1 ? ` (Lv.${u[inspKey]})` : ''}` : `${BOTS[kind].name} (${BOTS[kind].role})` }),
+      el('span', { textContent: inspPart ? inspPart.text : BOTS[kind].text })
+    ),
+    inspPart ? el('button', {
+      disabled: done,
+      onclick: act(() => { selectedSlotKey = ''; return sellEquippedPart(rig, inspKey); }, 'sell'),
+      textContent: `Sell +${Math.max(1, Math.floor(inspPart.cost * 0.5 * u[inspKey]))}`,
+    }) : null
+  ) : null;
 
   // Clear learned habits bar (shown once your bot has fought and adapted its tactics)
   const habits = summarizeHabits(rig.weights, rig.locked);
@@ -1429,6 +1452,7 @@ function partsMenu() {
         benchBot,
         el('div', { className: 'bench-slots' },
           el('div', { className: 'slot-grid' }, ...slotTiles),
+          mobileSlotDetail,
           habitStrip
         )
       )
@@ -2181,7 +2205,14 @@ function updateHud() {
     const o = fight.bots[i];
     if (!o) return;
     d.classList.toggle('out', o.out);
-    d.querySelectorAll('.bar i').forEach(e => (e.style.transform = `scaleX(${o.out ? 0 : Math.min(1, o.left)})`));
+    const lateBar = d.querySelector('.bar i.late');
+    const hpBar = d.querySelector('.bar i.hp');
+    const pct = `scaleX(${o.out ? 0 : Math.min(1, o.left)})`;
+    if (lateBar) {
+      lateBar.style.background = o.lastBy?.c || '#ebede9';
+      lateBar.style.transform = pct;
+    }
+    if (hpBar) hpBar.style.transform = pct;
     d.lastChild.textContent = o.out
       ? 'Out'
       : [o.card, o.item && ITEMS[o.item], o.burn > 0 && 'On fire', o.fired && 'Angry'].filter(Boolean).join(' · ');
